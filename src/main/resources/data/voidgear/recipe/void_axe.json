@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:ender_eye",
+  "base": "minecraft:netherite_axe",
+  "addition": "minecraft:echo_shard",
+  "result": {
+    "id": "voidgear:void_axe"
+  }
+}

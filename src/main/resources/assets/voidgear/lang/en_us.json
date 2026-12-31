@@ -1,0 +1,14 @@
+{
+  "item.voidgear.void_helmet": "Void Helmet",
+  "item.voidgear.void_chestplate": "Void Chestplate",
+  "item.voidgear.void_leggings": "Void Leggings",
+  "item.voidgear.void_boots": "Void Boots",
+  "item.voidgear.void_sword": "Void Sword",
+  "item.voidgear.void_pickaxe": "Void Pickaxe",
+  "item.voidgear.void_axe": "Void Axe",
+  "item.voidgear.void_shovel": "Void Shovel",
+  "item.voidgear.void_mace": "Void Mace",
+  "item.voidgear.totem_of_void": "Totem of Void",
+  "itemGroup.voidgear": "Void Gear",
+  "item.voidgear.void_heart": "Void Heart"
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:ender_eye",
+  "base": "minecraft:mace",
+  "addition": "minecraft:echo_shard",
+  "result": {
+    "id": "voidgear:void_mace"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "voidgear",
+  "version": "${version}",
+  "name": "Void Gear",
+  "description": "Void armor and tools with an animated end portal look.",
+  "license": "CC0-1.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.voidgear.VoidGear"
+    ],
+    "client": [
+      "com.example.voidgear.client.VoidGearClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

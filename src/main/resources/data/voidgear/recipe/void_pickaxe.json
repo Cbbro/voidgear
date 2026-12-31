@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:ender_eye",
+  "base": "minecraft:netherite_pickaxe",
+  "addition": "minecraft:echo_shard",
+  "result": {
+    "id": "voidgear:void_pickaxe"
+  }
+}

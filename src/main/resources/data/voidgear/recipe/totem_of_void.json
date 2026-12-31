@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:ender_eye",
+  "base": "minecraft:totem_of_undying",
+  "addition": "minecraft:echo_shard",
+  "result": {
+    "id": "voidgear:totem_of_void"
+  }
+}

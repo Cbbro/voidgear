@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:ender_eye",
+  "base": "#minecraft:shulker_boxes",
+  "addition": "minecraft:echo_shard",
+  "result": {
+    "id": "voidgear:void_shulker_box"
+  }
+}

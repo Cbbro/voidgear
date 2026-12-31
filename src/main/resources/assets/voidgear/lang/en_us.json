@@ -10,5 +10,6 @@
   "item.voidgear.void_mace": "Void Mace",
   "item.voidgear.totem_of_void": "Totem of Void",
   "itemGroup.voidgear": "Void Gear",
-  "item.voidgear.void_heart": "Void Heart"
+  "item.voidgear.void_heart": "Void Heart",
+  "block.voidgear.void_shulker_box": "Void Shulker Box"
 }

@@ -155,7 +155,10 @@ public class VoidItems {
 		CreativeModeTab tab = FabricCreativeModeTab.builder()
 				.icon(() -> new ItemStack(SWORD))
 				.title(Component.translatable("itemGroup.voidgear"))
-				.displayItems((params, output) -> ALL.forEach(output::accept))
+				.displayItems((params, output) -> {
+					ALL.forEach(output::accept);
+					output.accept(VoidBlocks.VOID_SHULKER_BOX_ITEM);
+				})
 				.build();
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,
 				ResourceKey.create(Registries.CREATIVE_MODE_TAB, VoidGear.id("void_gear")), tab);

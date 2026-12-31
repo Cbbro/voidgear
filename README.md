@@ -7,7 +7,7 @@ You need JDK 25 and an internet connection.
 
     ./gradlew build          (Windows: gradlew.bat build)
 
-The mod is `build/libs/voidgear-1.1.0.jar` (not the `-sources` one). Put it in your `mods` folder
+The mod is `build/libs/voidgear-1.2.0.jar` (not the `-sources` one). Put it in your `mods` folder
 together with Fabric API for 26.3. Requires Fabric Loader 0.20.1 or newer.
 
 No JDK? Push this folder to a GitHub repository; the included workflow builds it and
@@ -26,6 +26,10 @@ Armor: maxes out armor (30) and toughness (20), full knockback resistance, +2.5 
 piece, Resistance IV with the full set.
 Totem of Void: never used up. Does not stop /kill or falling out of the world.
 Void Heart: right click for one extra heart until you die. One at a time.
+
+## Void Shulker Box
+54 slots, holds normal shulker boxes, keeps its contents when broken. Cannot hold another void box.
+Smithing table: Eye of Ender + any shulker box (contents are kept) + Echo Shard.
 
 ## The portal effect
 Two vanilla core shaders (item.fsh, entity.fsh) are overridden to draw the portal by screen

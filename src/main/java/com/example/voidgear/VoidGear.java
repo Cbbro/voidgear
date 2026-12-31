@@ -13,6 +13,7 @@ public class VoidGear implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		VoidBlocks.initialize();
 		VoidItems.initialize();
 		VoidEvents.initialize();
 	}

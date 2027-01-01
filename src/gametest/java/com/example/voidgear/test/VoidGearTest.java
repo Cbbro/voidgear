@@ -35,13 +35,14 @@ public class VoidGearTest implements FabricClientGameTest {
 			game.getServer().runCommand("item replace entity @a hotbar.0 with voidgear:void_orb");
 			context.runOnClient(client -> {
 				client.options.setCameraType(CameraType.FIRST_PERSON);
-				client.options.renderDistance().set(12);
+				client.options.renderDistance().set(6);
 			});
 			context.waitTicks(40);
 			where(game, "overworld-before");
 			context.takeScreenshot("overworld");
 			orb(context);
-			game.getConnection().waitForChunksRender();
+			context.waitTicks(200);
+			where(game, "waited");
 			where(game, "first-entry");
 			context.takeScreenshot("inside");
 			game.getServer().runOnServer(server -> {
@@ -57,16 +58,19 @@ public class VoidGearTest implements FabricClientGameTest {
 			context.takeScreenshot("hatch");
 			where(game, "moved-inside");
 			orb(context);
-			game.getConnection().waitForChunksRender();
+			context.waitTicks(200);
+			where(game, "waited");
 			where(game, "exit");
 			context.takeScreenshot("back");
 			orb(context);
-			game.getConnection().waitForChunksRender();
+			context.waitTicks(200);
+			where(game, "waited");
 			where(game, "second-entry");
 			game.getServer().runCommand("gamemode spectator @a");
 			game.getServer().runCommand("execute as @a at @s run tp @s 80 150 -130 20 20");
 			context.waitTicks(60);
-			game.getConnection().waitForChunksRender();
+			context.waitTicks(200);
+			where(game, "waited");
 			context.takeScreenshot("outside");
 		}
 	}

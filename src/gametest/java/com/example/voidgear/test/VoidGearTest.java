@@ -41,10 +41,13 @@ public class VoidGearTest implements FabricClientGameTest {
 			where(game, "overworld-before");
 			context.takeScreenshot("overworld");
 			game.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 20");
-			game.getServer().runCommand("execute as @a at @s run fill ~1 ~ ~3 ~2 ~1 ~3 voidgear:void_block");
+			game.getServer().runCommand("execute as @a at @s run fill ~1 ~ ~3 ~1 ~1 ~3 voidgear:void_block");
 			game.getServer().runCommand("execute as @a at @s run fill ~-2 ~ ~3 ~-1 ~1 ~3 voidgear:white_void_block");
 			context.waitTicks(40);
 			context.takeScreenshot("blocks");
+			game.getServer().runCommand("execute as @a at @s run setblock ~0 ~ ~3 voidgear:void_shulker_box");
+			context.waitTicks(40);
+			context.takeScreenshot("compare");
 			orb(context);
 			context.waitTicks(200);
 			where(game, "waited");

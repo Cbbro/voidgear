@@ -18,6 +18,7 @@ layout(location = 1) in float cylindricalVertexDistance;
 layout(location = 2) in vec4 vertexColor;
 layout(location = 3) in vec2 texCoord0;
 layout(location = 4) in float chunkVisibility;
+layout(location = 5) in vec4 voidProj; // Void Gear
 
 #ifndef OIT_ALPHA_ONLY
 layout(location = 0) out vec4 fragColor;
@@ -50,7 +51,8 @@ const vec3 VOID_COLORS[16] = vec3[](
     vec3(0.204675, 0.390010, 0.302066), vec3(0.080955, 0.314821, 0.661491)
 );
 
-// the block shader cannot read the portal's star texture, so the stars are generated
+// The block shader cannot read the portal's textures, so this draws the same thing they contain:
+// a dim purple sky (end_sky) and sparse gray stars with a short tail (end_portal, 256x256).
 float void_hash(ivec2 cell, int salt) {
     uint h = uint(cell.x) * 374761393u + uint(cell.y) * 668265263u + uint(salt) * 2246822519u;
     h = (h ^ (h >> 13)) * 1274126177u;
@@ -58,17 +60,48 @@ float void_hash(ivec2 cell, int salt) {
     return float(h & 65535u) / 65535.0;
 }
 
-float void_stars(vec2 uv, int salt) {
-    return pow(void_hash(ivec2(fract(uv) * 256.0), salt), 9.0);
+float void_stars(vec2 uv) {
+    ivec2 texel = ivec2(fract(uv) * 256.0);
+    ivec2 cell = texel / 8; // at most one star in every 8x8 cell
+    if (void_hash(cell, 1) > 0.65) {
+        return 0.0;
+    }
+    ivec2 star = ivec2(1 + int(void_hash(cell, 2) * 5.99), 1 + int(void_hash(cell, 3) * 4.99));
+    ivec2 offset = texel - cell * 8 - star;
+    float brightness = 0.15 + 0.85 * void_hash(cell, 4);
+
+    if (offset.x == 0) {
+        if (offset.y == 0) return brightness;
+        if (offset.y == 1) return brightness * 0.4;
+        if (offset.y == 2) return brightness * 0.12;
+    } else if (abs(offset.x) == 1 && (offset.y == 0 || offset.y == 1)) {
+        return brightness * 0.1;
+    }
+    return 0.0;
 }
 
-vec3 void_portal(vec2 screen) {
-    vec3 color = (0.25 + 0.5 * void_hash(ivec2(screen * 128.0), 99)) * VOID_COLORS[0];
+vec3 void_portal(vec4 proj) {
+    vec2 screen = proj.xy / proj.w;
+    vec3 sky = vec3(115.0, 88.0, 156.0) / 255.0 * (0.8 + 0.4 * void_hash(ivec2(screen * 128.0), 99));
+    vec3 color = sky * VOID_COLORS[0];
     for (int i = 0; i < 15; i++) {
         float layer = float(i + 1);
-        vec2 p = screen * 0.5 + 0.25 + vec2(17.0 / layer, (2.0 + layer / 1.5) * (GameTime * 1.5));
-        p = p * (mat2((4.5 - layer / 4.0) * 2.0) * mat2_rotate_z(radians((layer * layer * 4321.0 + layer * 9.0) * 2.0)));
-        color += void_stars(p, i) * 1.4 * VOID_COLORS[i];
+        mat4 translate = mat4(
+            1.0, 0.0, 0.0, 17.0 / layer,
+            0.0, 1.0, 0.0, (2.0 + layer / 1.5) * (GameTime * 1.5),
+            0.0, 0.0, 1.0, 0.0,
+            0.0, 0.0, 0.0, 1.0
+        );
+        mat4 scaleTranslate = mat4(
+            0.5, 0.0, 0.0, 0.25,
+            0.0, 0.5, 0.0, 0.25,
+            0.0, 0.0, 1.0, 0.0,
+            0.0, 0.0, 0.0, 1.0
+        );
+        mat2 rotate = mat2_rotate_z(radians((layer * layer * 4321.0 + layer * 9.0) * 2.0));
+        mat2 scale = mat2((4.5 - layer / 4.0) * 2.0);
+        vec4 p = proj * (mat4(scale * rotate) * translate * scaleTranslate);
+        color += void_stars(p.xy / p.w) * VOID_COLORS[i];
     }
     return color;
 }
@@ -81,8 +114,10 @@ void main() {
     bool isWhiteVoid = all(lessThan(abs(texel - WHITE_VOID_MARK), vec3(0.6 / 255.0)));
     if (isVoid || isWhiteVoid) {
         // not lit or shaded, like the real portal
-        vec3 portal = void_portal(gl_FragCoord.xy / ScreenSize);
-        color.rgb = isWhiteVoid ? vec3(1.0) - portal : portal;
+        vec3 portal = void_portal(voidProj);
+        // the white block is the negative, in black and white only
+        float gray = dot(portal, vec3(0.299, 0.587, 0.114));
+        color.rgb = isWhiteVoid ? vec3(clamp(1.0 - gray * 2.0, 0.0, 1.0)) : portal;
     }
     color = mix(FogColor * vec4(1, 1, 1, color.a), color, chunkVisibility);
     #endif

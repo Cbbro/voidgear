@@ -9,7 +9,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudStatusBarHeightRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 
 import com.example.voidgear.VoidGear;
@@ -43,7 +42,7 @@ public class VoidHeartHud {
 		int total = Mth.ceil(maxHealth / 2.0F);
 		int rows = Mth.ceil((maxHealth + Mth.ceil(player.getAbsorptionAmount())) / 20.0F);
 		int rowHeight = Math.max(10 - (rows - 2), 3);
-		int bottom = graphics.guiHeight() - HudStatusBarHeightRegistry.getHeight(VanillaHudElements.HEALTH_BAR);
+		int bottom = graphics.guiHeight() - 39; // where vanilla draws the first row of hearts
 		int current = Mth.ceil(player.getHealth());
 
 		// the void hearts are the last ones in the bar

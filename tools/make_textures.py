@@ -54,7 +54,7 @@ for file in sorted(os.listdir(items)):
     name = file[:-5]
     with open(f"{items}/{file}") as fh:
         model = json.load(fh)["model"]
-    if "fallback" not in model:
+    if "fallback" not in model or name.endswith("void_block"):
         continue  # a plain block item
     special = model["fallback"]["model"]
     mask = special.get("mask", ["#" * 16] * 16)
@@ -80,3 +80,7 @@ for name, invert in [("void_block", False), ("white_void_block", True)]:
     sheet.save(f"{ROOT}/block/{name}.png")
     with open(f"{ROOT}/block/{name}.png.mcmeta", "w") as fh:
         json.dump({"animation": {"frametime": 2}}, fh)
+
+# What placed Void Blocks use: one marker colour each, which the terrain shader turns into the portal
+Image.new("RGB", (16, 16), (3, 1, 2)).save(f"{ROOT}/block/void_solid.png")
+Image.new("RGB", (16, 16), (252, 254, 253)).save(f"{ROOT}/block/white_void_solid.png")

@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "voidgear:block/white_void_block"
+    "all": "voidgear:block/white_void_solid",
+    "particle": "voidgear:block/white_void_block"
   }
 }

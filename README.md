@@ -7,7 +7,7 @@ You need JDK 25 and an internet connection.
 
     ./gradlew build          (Windows: gradlew.bat build)
 
-The mod is `build/libs/voidgear-1.6.0.jar` (not the `-sources` one). Put it in your `mods` folder
+The mod is `build/libs/voidgear-1.7.0.jar` (not the `-sources` one). Put it in your `mods` folder
 together with Fabric API for 26.3. Requires Fabric Loader 0.20.1 or newer.
 
 No JDK? Push this folder to a GitHub repository; the included workflow builds it and

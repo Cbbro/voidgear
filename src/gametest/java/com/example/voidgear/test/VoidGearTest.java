@@ -29,7 +29,7 @@ public class VoidGearTest implements FabricClientGameTest {
 					"item replace entity @a hotbar.6 with voidgear:void_heart 5",
 					"item replace entity @a hotbar.7 with voidgear:void_shulker_box",
 					"execute as @a at @s run setblock ~1 ~ ~3 voidgear:void_shulker_box",
-					"attribute @a minecraft:max_health modifier add voidgear:void_heart 6 add_value"
+					"attribute @p minecraft:max_health modifier add voidgear:void_heart 6 add_value"
 			};
 
 			for (String command : setup) {
@@ -37,14 +37,20 @@ public class VoidGearTest implements FabricClientGameTest {
 			}
 
 			context.waitTicks(100);
-			context.takeScreenshot("first");
-			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-			context.waitTicks(20);
-			context.takeScreenshot("armor");
 			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+			game.getServer().runCommand("effect give @a minecraft:instant_health 1 5");
+			game.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ facing ~1 ~0.6 ~3");
+			context.waitTicks(20);
+			context.takeScreenshot("hearts");
+			context.getInput().pressKey(options -> options.keyUse);
+			context.waitTicks(30);
+			context.takeScreenshot("lidopen");
+			context.setScreen(() -> null);
 			context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 			context.waitTicks(20);
-			context.takeScreenshot("inventory");
+			context.takeScreenshot("inva");
+			context.waitTicks(27);
+			context.takeScreenshot("invb");
 		}
 	}
 }

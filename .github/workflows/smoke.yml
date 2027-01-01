@@ -1,0 +1,32 @@
+name: smoke
+on:
+  push:
+    branches: [smoke-test]
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri mesa-vulkan-drivers libvulkan1 x11-apps imagemagick
+      - run: chmod +x gradlew && ./gradlew build
+      - name: Start the client for a few minutes
+        run: |
+          mkdir -p run shots
+          export ALSOFT_DRIVERS=null
+          xvfb-run -a -s "-screen 0 1280x720x24" bash -c '
+            timeout 420 ./gradlew runClient --no-configuration-cache > client.log 2>&1 &
+            for i in $(seq 1 12); do sleep 30; xwd -root -silent | convert xwd:- shots/$i.png; done
+            wait' || true
+          grep -nE "ERROR|FATAL|Exception|[Ss]hader|voidgear|Backend|Vulkan|OpenGL|Crash" client.log | head -150 || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke
+          path: |
+            client.log
+            shots/

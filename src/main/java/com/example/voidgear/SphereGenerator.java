@@ -19,7 +19,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -78,7 +77,7 @@ public class SphereGenerator extends ChunkGenerator {
 		boolean start = i == 0 && j == 0 && k == 0;
 
 		if (Math.abs(dz) <= 1 && dy > FLOOR && dy <= FLOOR + 3 && (dx > 0 || !start)) {
-			return (white ? Blocks.CONCRETE.lightGray() : Blocks.CONCRETE.gray()).defaultBlockState();
+			return (white ? VoidBlocks.WHITE_VOID_BLOCK : VoidBlocks.VOID_BLOCK).defaultBlockState();
 		}
 
 		return shell(white);

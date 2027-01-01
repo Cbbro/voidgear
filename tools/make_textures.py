@@ -75,7 +75,8 @@ for name, invert in [("void_block", False), ("white_void_block", True)]:
     for f, tile in enumerate(skies):
         if invert:
             r, g, b, a = tile.split()
-            tile = Image.merge("RGBA", [c.point(lambda v: 255 - v) for c in (r, g, b)] + [a])
+            gray = tile.convert("L").point(lambda v: max(0, 245 - v))
+            tile = Image.merge("RGBA", [gray, gray, gray, a])
         sheet.paste(tile, (0, f * 32))
     sheet.save(f"{ROOT}/block/{name}.png")
     with open(f"{ROOT}/block/{name}.png.mcmeta", "w") as fh:

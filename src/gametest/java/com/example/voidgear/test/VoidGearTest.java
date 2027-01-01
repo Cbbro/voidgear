@@ -67,7 +67,7 @@ public class VoidGearTest implements FabricClientGameTest {
 			where(game, "waited");
 			where(game, "second-entry");
 			game.getServer().runCommand("gamemode spectator @a");
-			game.getServer().runCommand("execute as @a at @s run tp @s 18 100 -55 0 30");
+			game.getServer().runCommand("execute as @a at @s run tp @s 0 700 0 0 -15");
 			context.waitTicks(60);
 			context.waitTicks(200);
 			where(game, "waited");

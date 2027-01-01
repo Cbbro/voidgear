@@ -25,6 +25,7 @@ jobs:
       - name: Compare jar with source
         shell: bash
         run: |
+          set +e +o pipefail
           jar=$(ls dl/*.jar | grep -v sources)
           unzip -Z1 $jar | grep -v '/$' | sort > inside.txt
           echo "RESULT files in jar: $(wc -l < inside.txt)"

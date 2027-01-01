@@ -1,4 +1,4 @@
-"""Regenerates the particle and health bar textures. Run from the project root (needs Pillow)."""
+"""Regenerates the inventory icons, particle and health bar textures. Run from the project root (needs Pillow)."""
 import json, os, random
 from PIL import Image
 
@@ -32,3 +32,35 @@ for name, rows in (("void_heart_full", FULL), ("void_heart_half", HALF)):
     sheet.save(f"{ROOT}/gui/sprites/hud/{name}.png")
     with open(f"{ROOT}/gui/sprites/hud/{name}.png.mcmeta", "w") as fh:
         json.dump({"animation": {"frametime": 2}}, fh)
+
+# Inventory icons. The game caches those, so they need a real animated sprite.
+ICON_FRAMES = 128
+irng = random.Random(26)
+SPECKS = [(irng.randrange(32), irng.randrange(32), irng.choice(COLORS), irng.choice([1, 1, 2]),
+           irng.choice([[(0, 0)], [(0, 0), (1, 0)], [(0, 0), (1, 0), (0, 1), (1, 1)]])) for _ in range(46)]
+
+def sky(frame):
+    img = Image.new("RGBA", (32, 32), (5, 10, 20, 255))
+    for x, y, c, speed, clump in SPECKS:
+        oy = round(frame * speed * 32 / ICON_FRAMES)
+        for dx, dy in clump:
+            img.putpixel(((x + dx) % 32, (y + dy + oy) % 32), c + (255,))
+    return img
+
+os.makedirs(f"{ROOT}/item", exist_ok=True)
+skies = [sky(f) for f in range(ICON_FRAMES)]
+items = "src/main/resources/assets/voidgear/items"
+for file in sorted(os.listdir(items)):
+    name = file[:-5]
+    with open(f"{items}/{file}") as fh:
+        special = json.load(fh)["model"]["fallback"]["model"]
+    mask = special.get("mask", ["#" * 16] * 16)
+    sheet = Image.new("RGBA", (32, 32 * ICON_FRAMES))
+    for f, tile in enumerate(skies):
+        for y in range(32):
+            for x in range(32):
+                if mask[y // 2][x // 2] == "#":
+                    sheet.putpixel((x, f * 32 + y), tile.getpixel((x, y)))
+    sheet.save(f"{ROOT}/item/{name}.png")
+    with open(f"{ROOT}/item/{name}.png.mcmeta", "w") as fh:
+        json.dump({"animation": {"frametime": 1}}, fh)

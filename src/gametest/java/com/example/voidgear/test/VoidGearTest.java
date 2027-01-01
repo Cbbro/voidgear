@@ -39,7 +39,7 @@ public class VoidGearTest implements FabricClientGameTest {
 			context.waitTicks(100);
 			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
 			game.getServer().runCommand("effect give @a minecraft:instant_health 1 5");
-			game.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ facing ~1 ~0.6 ~3");
+			game.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ facing ~1 ~-1.2 ~3");
 			context.waitTicks(20);
 			context.takeScreenshot("hearts");
 			context.getInput().pressKey(options -> options.keyUse);

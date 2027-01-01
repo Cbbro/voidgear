@@ -1,9 +1,22 @@
 {
   "model": {
-    "type": "minecraft:special",
-    "base": "voidgear:item/void_shulker_box",
-    "model": {
-      "type": "voidgear:portal_box"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:model",
+          "model": "voidgear:item/void_shulker_box_icon"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "voidgear:item/void_shulker_box",
+      "model": {
+        "type": "voidgear:portal_box"
+      }
     }
   }
 }

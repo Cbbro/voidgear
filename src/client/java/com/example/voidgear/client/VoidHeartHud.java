@@ -5,7 +5,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 
@@ -16,7 +15,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import com.example.voidgear.VoidGear;
 import com.example.voidgear.VoidHeartItem;
 
-/** Draws the portal texture over the last heart while the void heart is active. */
+/** Draws the portal texture over every void heart. */
 public class VoidHeartHud {
 	private static final Identifier FULL = VoidGear.id("hud/void_heart_full");
 	private static final Identifier HALF = VoidGear.id("hud/void_heart_half");
@@ -34,26 +33,29 @@ public class VoidHeartHud {
 			return;
 		}
 
-		AttributeInstance health = player.getAttribute(Attributes.MAX_HEALTH);
+		int voidHearts = VoidHeartItem.hearts(player);
 
-		if (health == null || !health.hasModifier(VoidHeartItem.MODIFIER_ID)) {
+		if (voidHearts == 0) {
 			return;
 		}
 
 		float maxHealth = (float) player.getAttributeValue(Attributes.MAX_HEALTH);
-		int index = Mth.ceil(maxHealth / 2.0F) - 1;
+		int total = Mth.ceil(maxHealth / 2.0F);
 		int rows = Mth.ceil((maxHealth + Mth.ceil(player.getAbsorptionAmount())) / 20.0F);
 		int rowHeight = Math.max(10 - (rows - 2), 3);
-
-		int x = graphics.guiWidth() / 2 - 91 + (index % 10) * 8;
-		int y = graphics.guiHeight() - HudStatusBarHeightRegistry.getHeight(VanillaHudElements.HEALTH_BAR)
-				- (index / 10) * rowHeight;
+		int bottom = graphics.guiHeight() - HudStatusBarHeightRegistry.getHeight(VanillaHudElements.HEALTH_BAR);
 		int current = Mth.ceil(player.getHealth());
 
-		if (current >= index * 2 + 2) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FULL, x, y, 9, 9);
-		} else if (current == index * 2 + 1) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HALF, x, y, 9, 9);
+		// the void hearts are the last ones in the bar
+		for (int index = Math.max(0, total - voidHearts); index < total; index++) {
+			int x = graphics.guiWidth() / 2 - 91 + (index % 10) * 8;
+			int y = bottom - (index / 10) * rowHeight;
+
+			if (current >= index * 2 + 2) {
+				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FULL, x, y, 9, 9);
+			} else if (current == index * 2 + 1) {
+				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HALF, x, y, 9, 9);
+			}
 		}
 	}
 }

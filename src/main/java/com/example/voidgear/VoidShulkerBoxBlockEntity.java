@@ -3,10 +3,16 @@ package com.example.voidgear;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -17,8 +23,56 @@ public class VoidShulkerBoxBlockEntity extends BaseContainerBlockEntity {
 
 	private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
 
+	private int viewers; // server
+	private boolean open; // client
+	private float progress;
+	private float lastProgress;
+
 	public VoidShulkerBoxBlockEntity(BlockPos pos, BlockState state) {
 		super(VoidBlocks.VOID_SHULKER_BOX_ENTITY, pos, state);
+	}
+
+	@Override
+	public void startOpen(ContainerUser user) {
+		changeViewers(1, SoundEvents.SHULKER_BOX_OPEN);
+	}
+
+	@Override
+	public void stopOpen(ContainerUser user) {
+		changeViewers(-1, SoundEvents.SHULKER_BOX_CLOSE);
+	}
+
+	private void changeViewers(int change, SoundEvent sound) {
+		if (level == null || isRemoved()) {
+			return;
+		}
+
+		int before = viewers;
+		viewers = Math.max(0, viewers + change);
+		level.blockEvent(worldPosition, getBlockState().getBlock(), 1, viewers);
+
+		if ((before == 0) != (viewers == 0)) {
+			level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, 0.5F, 1.0F);
+		}
+	}
+
+	@Override
+	public boolean triggerEvent(int id, int value) {
+		if (id == 1) {
+			open = value > 0;
+			return true;
+		}
+
+		return super.triggerEvent(id, value);
+	}
+
+	public static void clientTick(Level level, BlockPos pos, BlockState state, VoidShulkerBoxBlockEntity box) {
+		box.lastProgress = box.progress;
+		box.progress = Mth.clamp(box.progress + (box.open ? 0.1F : -0.1F), 0.0F, 1.0F);
+	}
+
+	public float openness(float partialTick) {
+		return Mth.lerp(partialTick, lastProgress, progress);
 	}
 
 	@Override

@@ -70,3 +70,13 @@ publishing {
 		// retrieving dependencies.
 	}
 }
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "voidgear-test"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}

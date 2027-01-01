@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "voidgear:item/void_shulker_box"
+    "particle": "voidgear:block/void_particle"
   }
 }

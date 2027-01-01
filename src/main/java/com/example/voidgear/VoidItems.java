@@ -103,7 +103,7 @@ public class VoidItems {
 					.component(DataComponents.DEATH_PROTECTION, DeathProtection.TOTEM_OF_UNDYING));
 
 	public static final Item HEART = register("void_heart", VoidHeartItem::new,
-			new Item.Properties().rarity(Rarity.EPIC).fireResistant().stacksTo(16));
+			new Item.Properties().rarity(Rarity.EPIC).fireResistant().stacksTo(64));
 
 	private static final List<Item> ALL = List.of(
 			HELMET, CHESTPLATE, LEGGINGS, BOOTS, SWORD, PICKAXE, AXE, SHOVEL, MACE, TOTEM, HEART);

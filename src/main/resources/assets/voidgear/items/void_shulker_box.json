@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "voidgear:item/void_shulker_box"
+    "type": "minecraft:special",
+    "base": "voidgear:item/void_shulker_box",
+    "model": {
+      "type": "voidgear:portal_box"
+    }
   }
 }

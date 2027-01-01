@@ -1,13 +1,9 @@
 package com.example.voidgear.test;
 
 import net.minecraft.client.CameraType;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -15,59 +11,63 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 @SuppressWarnings("UnstableApiUsage")
 public class VoidGearTest implements FabricClientGameTest {
+	private static void where(TestSingleplayerContext game, String label) {
+		game.getServer().runOnServer((MinecraftServer server) -> {
+			ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+			System.out.printf("WHERE %s %s %.2f %.2f %.2f yaw=%.1f health=%.1f%n", label,
+					p.level().dimension().identifier(), p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getHealth());
+		});
+	}
+
+	private static void orb(ClientGameTestContext context) {
+		context.waitTicks(30);
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitTicks(100);
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			game.getConnection().waitForChunksRender();
-			String e = "[enchantments={\"minecraft:unbreaking\":3}]";
-			String[] setup = {
-					"time set noon", "gamemode survival @a", "execute as @a at @s run tp @s ~ ~ ~ 0 25",
-					"item replace entity @a armor.head with voidgear:void_helmet" + e,
-					"item replace entity @a armor.chest with voidgear:void_chestplate" + e,
-					"item replace entity @a armor.legs with voidgear:void_leggings" + e,
-					"item replace entity @a armor.feet with voidgear:void_boots" + e,
-					"item replace entity @a hotbar.0 with voidgear:void_sword" + e,
-					"item replace entity @a hotbar.1 with voidgear:void_pickaxe",
-					"item replace entity @a hotbar.5 with voidgear:totem_of_void" + e,
-					"item replace entity @a hotbar.7 with voidgear:void_shulker_box" + e,
-					// enchanted box on one side, plain box on the other
-					"execute as @a at @s run setblock ~1 ~ ~3 voidgear:void_shulker_box{components:{\"minecraft:enchantments\":{\"minecraft:unbreaking\":3}}}",
-					"execute as @a at @s run setblock ~-1 ~ ~3 voidgear:void_shulker_box"
-			};
-
-			for (String command : setup) {
-				game.getServer().runCommand(command);
-			}
-
-			context.waitTicks(100);
-			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
-			game.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ facing ~ ~-1.2 ~3");
-			context.waitTicks(20);
-			context.takeScreenshot("first");
-			context.waitTicks(23);
-			context.takeScreenshot("firstlater");
-			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-			context.waitTicks(20);
-			context.takeScreenshot("armor");
-			context.waitTicks(23);
-			context.takeScreenshot("armorlater");
+			game.getServer().runCommand("time set noon");
+			game.getServer().runCommand("gamemode survival @a");
+			game.getServer().runCommand("execute as @a at @s run tp @s ~3 ~ ~5 35 20");
+			game.getServer().runCommand("item replace entity @a hotbar.0 with voidgear:void_orb");
 			context.runOnClient(client -> {
 				client.options.setCameraType(CameraType.FIRST_PERSON);
-				CreativeModeTabs.tryRebuildTabContents(client.player.connection.enabledFeatures(), true, client.level.registryAccess());
-				CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(Identifier.parse("voidgear:void_gear"));
-				for (ItemStack stack : tab.getDisplayItems()) {
-					System.out.println("TABITEM " + stack.getItem() + " foil=" + stack.hasFoil());
+				client.options.renderDistance().set(12);
+			});
+			context.waitTicks(40);
+			where(game, "overworld-before");
+			context.takeScreenshot("overworld");
+			orb(context);
+			game.getConnection().waitForChunksRender();
+			where(game, "first-entry");
+			context.takeScreenshot("inside");
+			game.getServer().runOnServer(server -> {
+				var level = server.getPlayerList().getPlayers().get(0).level();
+				for (int x = 45; x <= 55; x++) {
+					System.out.println("BLOCK x=" + x + " " + level.getBlockState(new BlockPos(x, 26, 0)).getBlock()
+							+ " side=" + level.getBlockState(new BlockPos(x, 26, 8)).getBlock()
+							+ " minusx=" + level.getBlockState(new BlockPos(-x, 26, 0)).getBlock());
 				}
 			});
-			context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+			game.getServer().runCommand("execute as @a at @s run tp @s 30 25 4 -90 5");
 			context.waitTicks(20);
-			context.takeScreenshot("inv");
-			context.setScreen(() -> null);
-			// does breaking an enchanted box in survival give back an enchanted box?
-			game.getServer().runCommand("execute as @a at @s run setblock ~1 ~ ~3 minecraft:air destroy");
-			context.waitTicks(3);
-			game.getServer().runOnServer(server -> server.overworld().getEntities(net.minecraft.world.entity.EntityTypes.ITEM, x -> true)
-					.forEach(item -> System.out.println("DROP " + item.getItem().getItem() + " foil=" + item.getItem().hasFoil())));
+			context.takeScreenshot("hatch");
+			where(game, "moved-inside");
+			orb(context);
+			game.getConnection().waitForChunksRender();
+			where(game, "exit");
+			context.takeScreenshot("back");
+			orb(context);
+			game.getConnection().waitForChunksRender();
+			where(game, "second-entry");
+			game.getServer().runCommand("gamemode spectator @a");
+			game.getServer().runCommand("execute as @a at @s run tp @s 80 150 -130 20 20");
+			context.waitTicks(60);
+			game.getConnection().waitForChunksRender();
+			context.takeScreenshot("outside");
 		}
 	}
 }

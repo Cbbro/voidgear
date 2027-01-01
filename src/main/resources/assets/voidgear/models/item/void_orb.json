@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "particle": "voidgear:block/void_particle"
+  }
+}

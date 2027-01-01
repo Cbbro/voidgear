@@ -16,5 +16,6 @@ public class VoidGear implements ModInitializer {
 		VoidBlocks.initialize();
 		VoidItems.initialize();
 		VoidEvents.initialize();
+		PocketDimension.initialize();
 	}
 }

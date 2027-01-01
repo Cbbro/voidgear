@@ -109,8 +109,10 @@ public class VoidItems {
 	public static final Item HEART = register("void_heart", VoidHeartItem::new,
 			new Item.Properties().rarity(Rarity.EPIC).fireResistant().stacksTo(64));
 
+	public static final Item ORB = register("void_orb", VoidOrbItem::new, base().stacksTo(1));
+
 	private static final List<Item> ALL = List.of(
-			HELMET, CHESTPLATE, LEGGINGS, BOOTS, SWORD, PICKAXE, AXE, SHOVEL, MACE, TOTEM, HEART);
+			HELMET, CHESTPLATE, LEGGINGS, BOOTS, SWORD, PICKAXE, AXE, SHOVEL, MACE, TOTEM, HEART, ORB);
 
 	private static Item.Properties base() {
 		return new Item.Properties().rarity(Rarity.EPIC).fireResistant()

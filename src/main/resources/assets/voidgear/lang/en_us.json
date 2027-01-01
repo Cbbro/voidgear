@@ -11,5 +11,8 @@
   "item.voidgear.totem_of_void": "Totem of Void",
   "itemGroup.voidgear": "Void Gear",
   "item.voidgear.void_heart": "Void Heart",
-  "block.voidgear.void_shulker_box": "Void Shulker Box"
+  "block.voidgear.void_shulker_box": "Void Shulker Box",
+  "item.voidgear.void_orb": "Void Orb",
+  "block.voidgear.black_shell": "Black Sphere Wall",
+  "block.voidgear.white_shell": "White Sphere Wall"
 }

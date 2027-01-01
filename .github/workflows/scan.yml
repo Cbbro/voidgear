@@ -1,0 +1,37 @@
+name: scan
+on:
+  push:
+    branches: [scan]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: gradle/actions/wrapper-validation@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: voidgear-jar
+          run-id: 53073985816
+          github-token: ${{ github.token }}
+          path: dl
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq clamav clamav-freshclam >/dev/null
+      - run: sudo systemctl stop clamav-freshclam || true; sudo freshclam
+      - run: sha256sum dl/*.jar
+      - run: clamscan -r --scan-archive=yes dl
+      - name: Compare jar with source
+        shell: bash
+        run: |
+          jar=$(ls dl/*.jar | grep -v sources)
+          unzip -Z1 $jar | grep -v '/$' | sort > inside.txt
+          echo "RESULT files in jar: $(wc -l < inside.txt)"
+          (cd src/main/java && find . -name '*.java'; cd $GITHUB_WORKSPACE/src/client/java && find . -name '*.java') | sed 's|^\./||;s|\.java$||' | sort > src.txt
+          (for d in src/main/resources src/client/resources; do [ -d $d ] && (cd $d && find . -type f); done) | sed 's|^\./||' | sort > res.txt
+          grep '\.class$' inside.txt | sed 's|\.class$||;s|\$.*||' | sort -u | comm -23 - src.txt | sed 's/^/RESULT class without source: /'
+          grep -v '\.class$' inside.txt | sort | comm -23 - res.txt | sed 's/^/RESULT extra file: /'
+          mkdir x && unzip -q $jar -d x
+          while read f; do for d in src/main/resources src/client/resources; do if [ -f $d/$f ] && ! cmp -s $d/$f x/$f; then echo "RESULT differs: $f"; fi; done; done < res.txt
+          echo "RESULT compare done"

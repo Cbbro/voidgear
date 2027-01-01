@@ -1,14 +1,3 @@
 {
-  "layers": {
-    "humanoid": [
-      {
-        "texture": "voidgear:void"
-      }
-    ],
-    "humanoid_leggings": [
-      {
-        "texture": "voidgear:void"
-      }
-    ]
-  }
+  "layers": {}
 }

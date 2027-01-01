@@ -28,18 +28,29 @@ public class VoidEvents {
 			}
 		});
 
-		// Full set bonus: Resistance IV
+		// Full set bonus: Resistance IV and permanent Regeneration I
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 10 != 0) {
 				return;
 			}
 
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				if (player.getItemBySlot(EquipmentSlot.HEAD).is(VoidItems.HELMET)
+				boolean fullSet = player.getItemBySlot(EquipmentSlot.HEAD).is(VoidItems.HELMET)
 						&& player.getItemBySlot(EquipmentSlot.CHEST).is(VoidItems.CHESTPLATE)
 						&& player.getItemBySlot(EquipmentSlot.LEGS).is(VoidItems.LEGGINGS)
-						&& player.getItemBySlot(EquipmentSlot.FEET).is(VoidItems.BOOTS)) {
+						&& player.getItemBySlot(EquipmentSlot.FEET).is(VoidItems.BOOTS);
+				MobEffectInstance regeneration = player.getEffect(MobEffects.REGENERATION);
+
+				if (fullSet) {
 					player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, 3, true, false, true));
+
+					// never expires; re-adding a short effect would keep it from ever healing
+					if (regeneration == null) {
+						player.addEffect(new MobEffectInstance(MobEffects.REGENERATION,
+								MobEffectInstance.INFINITE_DURATION, 0, true, false, true));
+					}
+				} else if (regeneration != null && regeneration.isInfiniteDuration() && regeneration.isAmbient()) {
+					player.removeEffect(MobEffects.REGENERATION);
 				}
 			}
 		});

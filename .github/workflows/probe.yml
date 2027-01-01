@@ -1,0 +1,19 @@
+name: probe
+on:
+  push:
+    branches: [probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: chmod +x gradlew && ./gradlew compileClientJava -q
+      - run: |
+          for j in $(find ~/.gradle .gradle -name '*.jar' | grep -v sources); do unzip -l $j 2>/dev/null | grep -q 'shaders/core/terrain' && { echo "$j"; mkdir -p x && unzip -oq $j 'assets/minecraft/shaders/*' -d x; break; }; done
+          cd x/assets/minecraft/shaders
+          ls core include | sed 's/^/P LS /'
+          for f in core/terrain.vsh core/terrain.fsh core/rendertype_end_portal.vsh core/rendertype_end_portal.fsh include/globals.glsl include/projection.glsl; do echo "P ==== $f"; [ -f $f ] && sed 's/^/P /' $f; done

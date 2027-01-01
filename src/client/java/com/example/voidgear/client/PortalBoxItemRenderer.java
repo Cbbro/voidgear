@@ -8,7 +8,6 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.NoDataSpecialModelRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 
@@ -16,8 +15,7 @@ import net.minecraft.client.renderer.special.SpecialModelRenderer;
 public class PortalBoxItemRenderer implements NoDataSpecialModelRenderer {
 	@Override
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay, boolean foil, int outline) {
-		collector.order(0).submitCustomGeometry(poseStack, RenderTypes.endPortal(),
-				(pose, buffer) -> Portal.box(buffer, pose, 0, 0, 0, 1, 1, 1));
+		Portal.submit(collector, poseStack, foil, out -> Portal.box(out, 0, 0, 0, 1, 1, 1));
 	}
 
 	@Override

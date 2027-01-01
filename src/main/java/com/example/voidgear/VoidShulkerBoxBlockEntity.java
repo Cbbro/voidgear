@@ -1,6 +1,13 @@
 package com.example.voidgear;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
@@ -27,6 +34,7 @@ public class VoidShulkerBoxBlockEntity extends BaseContainerBlockEntity {
 	private boolean open; // client
 	private float progress;
 	private float lastProgress;
+	private boolean syncedEnchanted; // client
 
 	public VoidShulkerBoxBlockEntity(BlockPos pos, BlockState state) {
 		super(VoidBlocks.VOID_SHULKER_BOX_ENTITY, pos, state);
@@ -75,6 +83,23 @@ public class VoidShulkerBoxBlockEntity extends BaseContainerBlockEntity {
 		return Mth.lerp(partialTick, lastProgress, progress);
 	}
 
+	public boolean isEnchanted() {
+		return syncedEnchanted
+				|| !components().getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty();
+	}
+
+	@Override
+	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+		CompoundTag tag = new CompoundTag();
+		tag.putBoolean("enchanted", isEnchanted());
+		return tag;
+	}
+
+	@Override
+	public Packet<ClientGamePacketListener> getUpdatePacket() {
+		return ClientboundBlockEntityDataPacket.create(this);
+	}
+
 	@Override
 	public int getContainerSize() {
 		return SIZE;
@@ -120,6 +145,7 @@ public class VoidShulkerBoxBlockEntity extends BaseContainerBlockEntity {
 		super.loadAdditional(input);
 		items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
 		ContainerHelper.loadAllItems(input, items);
+		syncedEnchanted = input.getBooleanOr("enchanted", false);
 	}
 
 	@Override

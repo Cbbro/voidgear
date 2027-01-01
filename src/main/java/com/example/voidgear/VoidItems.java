@@ -1,5 +1,6 @@
 package com.example.voidgear;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -171,7 +172,8 @@ public class VoidItems {
 			case "void_leggings" -> Map.of(Enchantments.PROTECTION, 4, Enchantments.SWIFT_SNEAK, 3, Enchantments.THORNS, 3);
 			case "void_boots" -> Map.of(Enchantments.PROTECTION, 4, Enchantments.FEATHER_FALLING, 4,
 					Enchantments.DEPTH_STRIDER, 3, Enchantments.SOUL_SPEED, 3, Enchantments.THORNS, 3);
-			default -> Map.of();
+			// no vanilla enchantment does anything on these; this is for the shimmer
+			default -> Map.of(Enchantments.UNBREAKING, 3);
 		};
 		wanted.forEach((key, level) -> stack.enchant(lookup.getOrThrow(key), level));
 		return stack;
@@ -182,8 +184,10 @@ public class VoidItems {
 				.icon(() -> new ItemStack(SWORD))
 				.title(Component.translatable("itemGroup.voidgear"))
 				.displayItems((params, output) -> {
-					ALL.forEach(item -> output.accept(enchanted(item, params.holders())));
-					output.accept(VoidBlocks.VOID_SHULKER_BOX_ITEM);
+					List<Item> everything = new ArrayList<>(ALL);
+					everything.add(VoidBlocks.VOID_SHULKER_BOX_ITEM);
+					everything.forEach(item -> output.accept(enchanted(item, params.holders())));
+					everything.forEach(output::accept);
 				})
 				.build();
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,

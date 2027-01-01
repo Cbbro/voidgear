@@ -28,21 +28,22 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 
-/** An endless grid of hollow 128 block spheres, about one in five of them white. */
+/** An endless grid of hollow 33 block spheres, 3 blocks apart, about one in five of them white. */
 public class SphereGenerator extends ChunkGenerator {
 	public static final MapCodec<SphereGenerator> CODEC = RecordCodecBuilder.mapCodec(instance -> instance
 			.group(RegistryOps.retrieveElement(Biomes.THE_VOID))
 			.apply(instance, instance.stable(SphereGenerator::new)));
 
-	public static final int RADIUS = 64;
-	public static final int SPACING = 160; // centre to centre, leaving 32 blocks between spheres
+	public static final int RADIUS = 16; // 33 blocks across
+	public static final int SPACING = 2 * RADIUS + 1 + 3; // centre to centre: exactly 3 blocks of air between spheres
 	public static final int CENTER_Y = 64; // of the sphere you arrive in
-	public static final int FLOOR = -40; // relative to a sphere's centre
-	private static final double INNER = 62.5;
+	public static final int FLOOR = -10; // relative to a sphere's centre
+	private static final double INNER = 15.0;
+	private static final double OUTER = 16.5;
 	private static final int MIN_Y = -640;
 	private static final int DEPTH = 1280;
-	private static final int LOWEST_LAYER = -4;
-	private static final int HIGHEST_LAYER = 3;
+	private static final int LOWEST_LAYER = -19;
+	private static final int HIGHEST_LAYER = 15;
 
 	public SphereGenerator(Holder.Reference<Biome> biome) {
 		super(new FixedBiomeSource(biome));
@@ -63,7 +64,7 @@ public class SphereGenerator extends ChunkGenerator {
 	private static BlockState blockAt(int i, int j, int k, int dx, int dy, int dz) {
 		double distance = dx * dx + dy * dy + dz * dz;
 
-		if (distance > RADIUS * RADIUS) {
+		if (distance > OUTER * OUTER) {
 			return null;
 		}
 
@@ -76,7 +77,7 @@ public class SphereGenerator extends ChunkGenerator {
 		// a breakable patch in the wall at floor level; the first sphere only has one
 		boolean start = i == 0 && j == 0 && k == 0;
 
-		if (Math.abs(dz) <= 2 && dy > FLOOR && dy <= FLOOR + 4 && (dx > 0 || !start)) {
+		if (Math.abs(dz) <= 1 && dy > FLOOR && dy <= FLOOR + 3 && (dx > 0 || !start)) {
 			return (white ? Blocks.CONCRETE.lightGray() : Blocks.CONCRETE.gray()).defaultBlockState();
 		}
 
@@ -100,7 +101,7 @@ public class SphereGenerator extends ChunkGenerator {
 				int dx = x - i * SPACING;
 				int dz = z - k * SPACING;
 
-				if (dx * dx + dz * dz > RADIUS * RADIUS) {
+				if (dx * dx + dz * dz > OUTER * OUTER) {
 					continue;
 				}
 

@@ -53,7 +53,10 @@ items = "src/main/resources/assets/voidgear/items"
 for file in sorted(os.listdir(items)):
     name = file[:-5]
     with open(f"{items}/{file}") as fh:
-        special = json.load(fh)["model"]["fallback"]["model"]
+        model = json.load(fh)["model"]
+    if "fallback" not in model:
+        continue  # a plain block item
+    special = model["fallback"]["model"]
     mask = special.get("mask", ["#" * 16] * 16)
     sheet = Image.new("RGBA", (32, 32 * ICON_FRAMES))
     for f, tile in enumerate(skies):
@@ -64,3 +67,16 @@ for file in sorted(os.listdir(items)):
     sheet.save(f"{ROOT}/item/{name}.png")
     with open(f"{ROOT}/item/{name}.png.mcmeta", "w") as fh:
         json.dump({"animation": {"frametime": 1}}, fh)
+
+# Void Block and its inverted White Void Block
+os.makedirs(f"{ROOT}/block", exist_ok=True)
+for name, invert in [("void_block", False), ("white_void_block", True)]:
+    sheet = Image.new("RGBA", (32, 32 * ICON_FRAMES))
+    for f, tile in enumerate(skies):
+        if invert:
+            r, g, b, a = tile.split()
+            tile = Image.merge("RGBA", [c.point(lambda v: 255 - v) for c in (r, g, b)] + [a])
+        sheet.paste(tile, (0, f * 32))
+    sheet.save(f"{ROOT}/block/{name}.png")
+    with open(f"{ROOT}/block/{name}.png.mcmeta", "w") as fh:
+        json.dump({"animation": {"frametime": 2}}, fh)

@@ -23,7 +23,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 /** Travel to and from the sphere dimension, remembering where you were on both sides. */
 public class PocketDimension {
-	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, VoidGear.id("pocket"));
+	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, VoidGear.id("void_pocket"));
 
 	record Spot(ResourceKey<Level> dimension, double x, double y, double z, float yRot, float xRot) {
 		static final Codec<Spot> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -44,7 +44,7 @@ public class PocketDimension {
 	/** Where the player was before entering. */
 	private static final AttachmentType<Spot> OUTSIDE = spot("outside_spot");
 	/** Where the player was when they last left the dimension. */
-	private static final AttachmentType<Spot> INSIDE = spot("inside_spot");
+	private static final AttachmentType<Spot> INSIDE = spot("void_inside_spot");
 
 	private static AttachmentType<Spot> spot(String name) {
 		return AttachmentRegistry.create(VoidGear.id(name), builder -> builder.persistent(Spot.CODEC).copyOnDeath());

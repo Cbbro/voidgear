@@ -47,13 +47,13 @@ public class VoidGearTest implements FabricClientGameTest {
 			context.takeScreenshot("inside");
 			game.getServer().runOnServer(server -> {
 				var level = server.getPlayerList().getPlayers().get(0).level();
-				for (int x = 45; x <= 55; x++) {
-					System.out.println("BLOCK x=" + x + " " + level.getBlockState(new BlockPos(x, 26, 0)).getBlock()
-							+ " side=" + level.getBlockState(new BlockPos(x, 26, 8)).getBlock()
-							+ " minusx=" + level.getBlockState(new BlockPos(-x, 26, 0)).getBlock());
+				for (int x = 12; x <= 24; x++) {
+					System.out.println("BLOCK x=" + x + " hatch=" + level.getBlockState(new BlockPos(x, 56, 0)).getBlock()
+							+ " equator=" + level.getBlockState(new BlockPos(x, 64, 0)).getBlock()
+							+ " up=" + level.getBlockState(new BlockPos(0, x + 64, 0)).getBlock());
 				}
 			});
-			game.getServer().runCommand("execute as @a at @s run tp @s 30 25 4 -90 5");
+			game.getServer().runCommand("execute as @a at @s run tp @s 3 55 2 -90 0");
 			context.waitTicks(20);
 			context.takeScreenshot("hatch");
 			where(game, "moved-inside");
@@ -67,7 +67,7 @@ public class VoidGearTest implements FabricClientGameTest {
 			where(game, "waited");
 			where(game, "second-entry");
 			game.getServer().runCommand("gamemode spectator @a");
-			game.getServer().runCommand("execute as @a at @s run tp @s 80 150 -130 20 20");
+			game.getServer().runCommand("execute as @a at @s run tp @s 18 100 -55 0 30");
 			context.waitTicks(60);
 			context.waitTicks(200);
 			where(game, "waited");

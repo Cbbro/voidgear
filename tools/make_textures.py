@@ -248,11 +248,8 @@ def portal(frame):
 
 PORTAL = [portal(f) for f in range(FRAMES)]
 
-def paint(mask, frame, shader=True):
-    """Every pixel of the mask is portal: no outlines or accents."""
-    if shader:
-        # marker pixel: the shader swaps it for the live portal. Red carries the time.
-        return {xy: (frame * 2, 0, 0, 252) for xy in mask}
+def paint(mask, frame, shader=False):
+    """Every pixel of the mask is portal, baked into the texture."""
     pos = PORTAL[frame]
     return {(x, y): (*pos[y % TILE][x % TILE], 255) for x, y in mask}
 

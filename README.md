@@ -7,7 +7,7 @@ You need JDK 25 and an internet connection.
 
     ./gradlew build          (Windows: gradlew.bat build)
 
-The mod is `build/libs/voidgear-1.2.0.jar` (not the `-sources` one). Put it in your `mods` folder
+The mod is `build/libs/voidgear-1.2.1.jar` (not the `-sources` one). Put it in your `mods` folder
 together with Fabric API for 26.3. Requires Fabric Loader 0.20.1 or newer.
 
 No JDK? Push this folder to a GitHub repository; the included workflow builds it and
@@ -32,5 +32,5 @@ Void Heart: right click for one extra heart until you die. One at a time.
 Smithing table: Eye of Ender + any shulker box (contents are kept) + Echo Shard.
 
 ## The portal effect
-Two vanilla core shaders (item.fsh, entity.fsh) are overridden to draw the portal by screen
-position. Iris shader packs, or resource packs that replace the same shaders, will break the effect.
+Gear textures are animated. The placed Void Shulker Box uses the real end portal effect.
+The custom shaders are removed for now because they may cause a black screen at startup.

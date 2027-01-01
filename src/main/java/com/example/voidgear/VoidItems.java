@@ -190,6 +190,8 @@ public class VoidItems {
 					everything.add(VoidBlocks.VOID_SHULKER_BOX_ITEM);
 					everything.forEach(item -> output.accept(enchanted(item, params.holders())));
 					everything.forEach(output::accept);
+					output.accept(VoidBlocks.VOID_BLOCK);
+					output.accept(VoidBlocks.WHITE_VOID_BLOCK);
 				})
 				.build();
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,

@@ -60,6 +60,22 @@ public class VoidBlocks {
 				.noLootTable()));
 	}
 
+	// the same blocks for players to build with; these ones break
+	public static final Block VOID_BLOCK = buildingBlock("void_block");
+	public static final Block WHITE_VOID_BLOCK = buildingBlock("white_void_block");
+
+	private static Block buildingBlock(String name) {
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, VoidGear.id(name));
+		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, VoidGear.id(name));
+		Block block = Registry.register(BuiltInRegistries.BLOCK, key, new Block(BlockBehaviour.Properties.of()
+				.setId(key)
+				.strength(1.5F, 1200.0F)
+				.sound(SoundType.STONE)));
+		Registry.register(BuiltInRegistries.ITEM, itemKey,
+				new BlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));
+		return block;
+	}
+
 	public static void initialize() {
 	}
 }

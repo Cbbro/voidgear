@@ -13,7 +13,5 @@ jobs:
           java-version: '25'
       - run: chmod +x gradlew && ./gradlew compileClientJava -q
       - run: |
-          for j in $(find ~/.gradle .gradle -name '*.jar' | grep -v sources); do unzip -l $j 2>/dev/null | grep -q 'shaders/core/terrain' && { echo "$j"; mkdir -p x && unzip -oq $j 'assets/minecraft/shaders/*' -d x; break; }; done
-          cd x/assets/minecraft/shaders
-          ls core include | sed 's/^/P LS /'
-          for f in core/terrain.vsh core/terrain.fsh core/rendertype_end_portal.vsh core/rendertype_end_portal.fsh include/globals.glsl include/projection.glsl; do echo "P ==== $f"; [ -f $f ] && sed 's/^/P /' $f; done
+          for j in $(find ~/.gradle .gradle -name '*.jar' | grep -v sources); do unzip -l $j 2>/dev/null | grep -q 'shaders/core/terrain' && { echo "$j"; mkdir -p x && unzip -oq $j 'assets/minecraft/shaders/*' 'assets/minecraft/textures/entity/end_portal/*' 'assets/minecraft/textures/environment/*end*' -d x; break; }; done
+          for f in $(find x -name 'end_portal.png' -o -name 'end_sky.png'); do for c in R G B; do :; done; echo "P SHOT $f"; base64 -w 4000 $f | sed 's/^/P B64 /'; done

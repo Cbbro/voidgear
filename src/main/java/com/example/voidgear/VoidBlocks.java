@@ -47,6 +47,19 @@ public class VoidBlocks {
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, VoidGear.id("void_shulker_box"),
 			FabricBlockEntityTypeBuilder.<VoidShulkerBoxBlockEntity>create(VoidShulkerBoxBlockEntity::new, VOID_SHULKER_BOX).build());
 
+	// unbreakable walls of the spheres
+	public static final Block BLACK_SHELL = shell("black_shell");
+	public static final Block WHITE_SHELL = shell("white_shell");
+
+	private static Block shell(String name) {
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, VoidGear.id(name));
+		return Registry.register(BuiltInRegistries.BLOCK, key, new Block(BlockBehaviour.Properties.of()
+				.setId(key)
+				.strength(-1.0F, 3600000.0F)
+				.sound(SoundType.STONE)
+				.noLootTable()));
+	}
+
 	public static void initialize() {
 	}
 }

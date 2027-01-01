@@ -1,0 +1,6 @@
+{
+  "type": "voidgear:pocket",
+  "generator": {
+    "type": "voidgear:spheres"
+  }
+}

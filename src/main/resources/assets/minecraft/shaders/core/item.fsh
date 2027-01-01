@@ -32,7 +32,6 @@ layout(location = 6) in vec2 texCoordGlint;
 layout(location = 0) out vec4 fragColor;
 #endif
 
-#ifndef OIT_ALPHA_ONLY
 
 // --- Void Gear: live end portal on marker pixels ---
 bool voidPortal = false;
@@ -66,6 +65,7 @@ vec3 void_portal(vec2 frag, float time) {
     return min(color / 255.0, vec3(1.0));
 }
 
+#ifndef OIT_ALPHA_ONLY
 vec4 calculateFinalColor(vec4 color) {
     if (voidPortal) {
         color = vec4(voidColor, 1.0);

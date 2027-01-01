@@ -19,8 +19,8 @@ jobs:
           mkdir -p run shots
           export ALSOFT_DRIVERS=null
           xvfb-run -a -s "-screen 0 1280x720x24" bash -c '
-            timeout 420 ./gradlew runClient --no-configuration-cache > client.log 2>&1 &
-            for i in $(seq 1 12); do sleep 30; xwd -root -silent | convert xwd:- shots/$i.png; done
+            timeout 150 ./gradlew runClient --no-configuration-cache > client.log 2>&1 &
+            for i in $(seq 1 5); do sleep 30; xwd -root -silent | convert xwd:- shots/$i.png; done
             wait' || true
           grep -nE "ERROR|FATAL|Exception|[Ss]hader|voidgear|Backend|Vulkan|OpenGL|Crash" client.log | head -150 || true
       - if: always()

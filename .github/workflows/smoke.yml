@@ -13,7 +13,7 @@ jobs:
           distribution: temurin
           java-version: '25'
       - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri mesa-vulkan-drivers libvulkan1 imagemagick
-      - run: chmod +x gradlew && ./gradlew build -x test
+      - run: chmod +x gradlew && ./gradlew build -x test --no-configuration-cache
       - run: ALSOFT_DRIVERS=null timeout 480 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --no-configuration-cache > client.log 2>&1 || true
       - run: grep -nE "ERROR|Exception|Caused|Couldn't|FAIL|error:|voidgear" client.log | grep -viE "narrator|realms|flite" | cut -c 1-300 | head -60 || true
       - run: |

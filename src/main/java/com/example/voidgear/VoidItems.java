@@ -18,6 +18,9 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -151,12 +154,35 @@ public class VoidItems {
 		return item;
 	}
 
+	/** The creative tab hands out gear with the best vanilla enchantments already on it. */
+	private static ItemStack enchanted(Item item, HolderLookup.Provider holders) {
+		ItemStack stack = new ItemStack(item);
+		HolderLookup.RegistryLookup<Enchantment> lookup = holders.lookupOrThrow(Registries.ENCHANTMENT);
+		String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+		Map<ResourceKey<Enchantment>, Integer> wanted = switch (name) {
+			case "void_sword" -> Map.of(Enchantments.SHARPNESS, 5, Enchantments.LOOTING, 3,
+					Enchantments.SWEEPING_EDGE, 3, Enchantments.FIRE_ASPECT, 2);
+			case "void_pickaxe", "void_shovel" -> Map.of(Enchantments.EFFICIENCY, 5, Enchantments.FORTUNE, 3);
+			case "void_axe" -> Map.of(Enchantments.EFFICIENCY, 5, Enchantments.FORTUNE, 3, Enchantments.SHARPNESS, 5);
+			case "void_mace" -> Map.of(Enchantments.DENSITY, 5, Enchantments.WIND_BURST, 3, Enchantments.FIRE_ASPECT, 2);
+			case "void_helmet" -> Map.of(Enchantments.PROTECTION, 4, Enchantments.RESPIRATION, 3,
+					Enchantments.AQUA_AFFINITY, 1, Enchantments.THORNS, 3);
+			case "void_chestplate" -> Map.of(Enchantments.PROTECTION, 4, Enchantments.THORNS, 3);
+			case "void_leggings" -> Map.of(Enchantments.PROTECTION, 4, Enchantments.SWIFT_SNEAK, 3, Enchantments.THORNS, 3);
+			case "void_boots" -> Map.of(Enchantments.PROTECTION, 4, Enchantments.FEATHER_FALLING, 4,
+					Enchantments.DEPTH_STRIDER, 3, Enchantments.SOUL_SPEED, 3, Enchantments.THORNS, 3);
+			default -> Map.of();
+		};
+		wanted.forEach((key, level) -> stack.enchant(lookup.getOrThrow(key), level));
+		return stack;
+	}
+
 	public static void initialize() {
 		CreativeModeTab tab = FabricCreativeModeTab.builder()
 				.icon(() -> new ItemStack(SWORD))
 				.title(Component.translatable("itemGroup.voidgear"))
 				.displayItems((params, output) -> {
-					ALL.forEach(output::accept);
+					ALL.forEach(item -> output.accept(enchanted(item, params.holders())));
 					output.accept(VoidBlocks.VOID_SHULKER_BOX_ITEM);
 				})
 				.build();

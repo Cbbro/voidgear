@@ -16,5 +16,6 @@ jobs:
       - run: chmod +x gradlew && ./gradlew build -x test --no-configuration-cache
       - run: ALSOFT_DRIVERS=null timeout 480 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --no-configuration-cache > client.log 2>&1 || true
       - run: grep -nE "ERROR|Exception|Caused|Couldn't|FAIL|error:|voidgear" client.log | grep -viE "narrator|realms|flite" | cut -c 1-300 | head -60 || true
+      - run: grep -a TABITEM client.log | sed 's/reference{ResourceKey\[minecraft:enchantment \/ minecraft:/{/g' | cut -c 1-600 || true
       - run: |
           for f in $(find . -path '*screenshots*' -name '*.png'); do echo "SHOT $(basename $f)"; convert $f -resize 640x -quality 55 jpg:- | base64 -w 4000 | sed 's/^/B64 /'; echo "ENDSHOT"; done

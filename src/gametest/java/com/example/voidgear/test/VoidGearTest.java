@@ -1,5 +1,11 @@
 package com.example.voidgear.test;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -37,6 +43,13 @@ public class VoidGearTest implements FabricClientGameTest {
 			}
 
 			context.waitTicks(100);
+			context.runOnClient(client -> {
+				CreativeModeTabs.tryRebuildTabContents(client.player.connection.enabledFeatures(), true, client.level.registryAccess());
+				CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(Identifier.parse("voidgear:void_gear"));
+				for (ItemStack stack : tab.getDisplayItems()) {
+					System.out.println("TABITEM " + stack.getItem() + " " + EnchantmentHelper.getEnchantmentsForCrafting(stack));
+				}
+			});
 			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
 			game.getServer().runCommand("effect give @a minecraft:instant_health 1 5");
 			game.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ facing ~1 ~-1.2 ~3");

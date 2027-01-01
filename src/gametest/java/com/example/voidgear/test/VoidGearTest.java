@@ -45,7 +45,11 @@ public class VoidGearTest implements FabricClientGameTest {
 			context.getInput().pressKey(options -> options.keyUse);
 			context.waitTicks(30);
 			context.takeScreenshot("lidopen");
-			context.setScreen(() -> null);
+			context.runOnClient(client -> client.player.closeContainer());
+			context.waitTicks(4);
+			context.takeScreenshot("lidmid");
+			context.waitTicks(30);
+			context.takeScreenshot("lidshut");
 			context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 			context.waitTicks(20);
 			context.takeScreenshot("inva");
